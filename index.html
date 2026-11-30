@@ -1,0 +1,341 @@
+Copia este código y guárdalo como `radar-emociones.html`:
+
+```html
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f5ef">
+<title>Radar de emociones</title>
+<style>
+:root {
+  --ink: #202820;
+  --muted: #687269;
+  --green: #315d45;
+  --line: #e5e9e0;
+  --paper: #f4f5ef;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 85% 8%, #e2eedf, transparent 34rem), var(--paper);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.wrap { width: min(1120px, calc(100% - 36px)); margin: auto; padding: 28px 0 45px; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; }
+.brand { font-weight: 750; letter-spacing: -.03em; }
+.mark {
+  display: inline-grid; place-items: center; background: var(--green); color: white;
+  width: 34px; height: 34px; border-radius: 11px; margin-right: 8px;
+}
+.tag { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 30px; padding: 6px 11px; background: #ffffffa8; }
+.hero { margin-bottom: 28px; max-width: 650px; }
+.eyebrow { color: var(--green); font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .13em; }
+.hero h1 { font-size: clamp(38px, 6vw, 60px); line-height: 1.02; letter-spacing: -.055em; margin: 11px 0; }
+.hero p { color: var(--muted); font-size: 17px; margin: 0; }
+.grid { display: grid; grid-template-columns: 1.4fr .8fr; gap: 18px; }
+.card { background: white; border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 18px 48px #2033200d; }
+.camera { padding: 14px; }
+.camhead, .rhead, .confhead { display: flex; justify-content: space-between; align-items: center; }
+.camhead { padding: 3px 5px 13px; font-size: 14px; font-weight: 700; }
+.status { font-size: 12px; color: var(--muted); font-weight: 500; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #aab2a8; margin-right: 5px; }
+.live .dot { background: #49a36c; box-shadow: 0 0 0 4px #49a36c22; }
+.stage { position: relative; aspect-ratio: 4/3; background: #202720; border-radius: 16px; overflow: hidden; display: grid; place-items: center; }
+.stage video { display: none; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.stage.on video { display: block; }
+.placeholder { text-align: center; color: white; }
+.placeholder p { font-size: 14px; color: #c8cec5; margin: 8px; }
+.placeholder span { font-size: 34px; }
+.stage.on .placeholder { display: none; }
+.badge { display: none; position: absolute; top: 13px; left: 13px; color: white; background: #17251dcc; padding: 5px 9px; border-radius: 20px; font-size: 11px; }
+.stage.on .badge { display: block; }
+.controls { display: flex; gap: 9px; align-items: center; margin-top: 12px; }
+.button { border: 0; border-radius: 11px; padding: 12px 16px; min-height: 44px; background: var(--green); color: white; font: 700 14px system-ui; cursor: pointer; }
+.button:hover { background: #244831; }
+.button.secondary { background: #f0f3ed; color: var(--ink); border: 1px solid var(--line); }
+.button:disabled { opacity: .55; cursor: wait; }
+.select { margin-left: auto; display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+.select select { padding: 9px; border: 1px solid var(--line); border-radius: 9px; background: white; max-width: 180px; }
+.error { display: none; color: #a43d30; font-size: 13px; margin: 10px 3px 0; }
+.error.show { display: block; }
+.result { padding: 22px; display: flex; flex-direction: column; }
+.rhead { font-size: 12px; color: var(--muted); font-weight: 700; }
+.pill { color: var(--green); background: #e7f2e9; border-radius: 20px; padding: 5px 9px; font-size: 11px; }
+.emotion { flex: 1; min-height: 240px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.emoji { font-size: clamp(86px, 12vw, 120px); line-height: 1; margin-bottom: 15px; }
+.emotion h2 { font-size: 27px; letter-spacing: -.04em; margin: 0; }
+.emotion p { font-size: 13px; color: var(--muted); margin: 4px 0; }
+.confidence { border-top: 1px solid var(--line); padding-top: 15px; }
+.confhead { font-size: 13px; font-weight: 650; }
+.confhead span:last-child { color: var(--green); }
+.track { height: 8px; background: #edf0e9; border-radius: 9px; margin-top: 9px; overflow: hidden; }
+.fill { width: 0; height: 100%; background: linear-gradient(90deg, #91bf95, var(--green)); transition: width .25s; }
+.hint { font-size: 11px; color: var(--muted); margin: 9px 0 0; }
+.bottom { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; margin-top: 18px; }
+.note { padding: 16px 18px; display: flex; gap: 12px; }
+.note strong { display: block; font-size: 13px; }
+.note p { font-size: 12px; color: var(--muted); margin: 3px 0 0; }
+.foot { text-align: center; color: #7b8178; font-size: 11px; margin-top: 22px; }
+@media (max-width: 760px) {
+  .wrap { width: calc(100% - 26px); padding-top: 20px; }
+  .grid { grid-template-columns: 1fr; }
+  .result { min-height: 325px; }
+  .emotion { min-height: 190px; }
+  .bottom { grid-template-columns: 1fr; gap: 10px; }
+  .hero p { font-size: 15px; }
+}
+@media (max-width: 470px) {
+  .stage { aspect-ratio: 1; }
+  .controls { flex-wrap: wrap; }
+  .button { flex: 1; padding-inline: 10px; }
+  .select { width: 100%; margin: 0; }
+  .select select { flex: 1; max-width: none; }
+  .tag { font-size: 10px; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand"><span class="mark">◉</span>Radar de emociones</div>
+    <span class="tag">Experimento con IA</span>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Tu expresión, en tiempo real</div>
+    <h1>¿Qué emoción<br>estás mostrando?</h1>
+    <p>Enciende la cámara y deja que el modelo observe tu expresión. La predicción aparece al instante.</p>
+  </section>
+
+  <section class="grid">
+    <div class="card camera">
+      <div class="camhead">
+        <span>Vista de cámara</span>
+        <span id="status" class="status"><i class="dot"></i><span id="statusText">Cámara apagada</span></span>
+      </div>
+      <div id="stage" class="stage">
+        <video id="video" autoplay muted playsinline></video>
+        <div class="placeholder"><span>📷</span><p>Tu cámara aparecerá aquí<br>cuando la enciendas</p></div>
+        <span class="badge">● EN VIVO</span>
+      </div>
+      <div class="controls">
+        <button class="button" id="start">Iniciar cámara</button>
+        <button class="button secondary" id="stop" disabled>Detener</button>
+        <label class="select">Cámara <select id="cameras" disabled><option>Automática</option></select></label>
+      </div>
+      <div id="error" class="error" role="alert"></div>
+    </div>
+
+    <aside class="card result" aria-live="polite">
+      <div class="rhead"><span>LECTURA ACTUAL</span><span class="pill" id="resultStatus">En espera</span></div>
+      <div class="emotion">
+        <div id="emoji" class="emoji">😶</div>
+        <h2 id="className">Aún sin detectar</h2>
+        <p id="subtext">Inicia la cámara para comenzar</p>
+      </div>
+      <div class="confidence">
+        <div class="confhead"><span>Confianza del modelo</span><span id="confidence">—</span></div>
+        <div class="track"><div id="fill" class="fill"></div></div>
+        <p class="hint">La confianza indica qué tan segura es esta predicción.</p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="bottom">
+    <div class="card note"><span>🔒</span><div><strong>Tu privacidad importa</strong><p>La imagen se analiza en este navegador. No se graba ni se envía a un servidor.</p></div></div>
+    <div class="card note"><span>💡</span><div><strong>Para mejores resultados</strong><p>Busca buena iluminación, coloca tu rostro frente a la cámara y prueba distintas expresiones.</p></div></div>
+  </section>
+  <div class="foot">Modelo de imagen de Teachable Machine · Las predicciones son orientativas</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+<script>
+const MODEL = 'https://teachablemachine.withgoogle.com/models/tLTLOET3T/';
+const video = document.querySelector('#video');
+const stage = document.querySelector('#stage');
+const start = document.querySelector('#start');
+const stop = document.querySelector('#stop');
+const select = document.querySelector('#cameras');
+const error = document.querySelector('#error');
+
+let model = null;
+let stream = null;
+let timer = null;
+let busy = false;
+
+function showError(message = '') {
+  error.textContent = message;
+  error.classList.toggle('show', Boolean(message));
+}
+
+function status(message, live = false) {
+  document.querySelector('#statusText').textContent = message;
+  document.querySelector('#status').classList.toggle('live', live);
+  document.querySelector('#resultStatus').textContent = live ? 'En vivo' : 'En espera';
+}
+
+async function loadModel() {
+  if (model) return;
+  if (!window.tmImage) {
+    throw new Error('No se pudo cargar Teachable Machine. Revisa tu conexión a internet.');
+  }
+  status('Cargando modelo…');
+  document.querySelector('#subtext').textContent = 'Preparando el modelo…';
+  model = await tmImage.load(MODEL + 'model.json', MODEL + 'metadata.json');
+}
+
+async function listCameras() {
+  const cameras = (await navigator.mediaDevices.enumerateDevices())
+    .filter(device => device.kind === 'videoinput');
+
+  select.innerHTML = '';
+  cameras.forEach((camera, index) => {
+    const option = document.createElement('option');
+    option.value = camera.deviceId;
+    option.textContent = camera.label || `Cámara ${index + 1}`;
+    select.append(option);
+  });
+
+  select.disabled = cameras.length < 2;
+}
+
+function stopCamera() {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+
+  video.srcObject = null;
+  stage.classList.remove('on');
+  stop.disabled = true;
+  select.disabled = true;
+  start.disabled = false;
+  start.textContent = 'Iniciar cámara';
+  status('Cámara apagada');
+  document.querySelector('#subtext').textContent = 'Inicia la cámara para comenzar';
+}
+
+async function openCamera(deviceId) {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    throw new Error('Este navegador requiere localhost o HTTPS para acceder a la cámara.');
+  }
+
+  if (stream) stopCamera();
+
+  const videoOptions = deviceId
+    ? { deviceId: { exact: deviceId } }
+    : { facingMode: 'user' };
+
+  stream = await navigator.mediaDevices.getUserMedia({
+    audio: false,
+    video: videoOptions
+  });
+
+  video.srcObject = stream;
+  await video.play();
+  stage.classList.add('on');
+
+  await listCameras();
+  const activeId = stream.getVideoTracks()[0].getSettings().deviceId;
+  if (activeId) select.value = activeId;
+
+  stop.disabled = false;
+  start.textContent = 'Reiniciar cámara';
+  status('Cámara activa', true);
+  document.querySelector('#subtext').textContent = 'Observando tu expresión…';
+  timer = setInterval(classify, 220);
+}
+
+function emojiFor(className) {
+  const name = className.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  if (/feliz|alegr|happy|smil|sonris|joy/.test(name)) return '😊';
+  if (/trist|sad|llor|sorrow/.test(name)) return '😢';
+  if (/enoja|enfad|anger|angry|mad|molest/.test(name)) return '😠';
+  if (/sorpr|surpris|shock|asombr/.test(name)) return '😮';
+  if (/miedo|temor|fear|scared|ansied/.test(name)) return '😨';
+  if (/disgust|asco|desagrad/.test(name)) return '🤢';
+  if (/neutral|calma|calm|normal|seren/.test(name)) return '😐';
+  if (/amor|love|heart|enamor/.test(name)) return '🥰';
+
+  return '🙂';
+}
+
+async function classify() {
+  if (!model || !stream || busy || video.readyState < 2) return;
+
+  busy = true;
+  try {
+    const predictions = await model.predict(video);
+    predictions.sort((a, b) => b.probability - a.probability);
+
+    const best = predictions[0];
+    if (!best) return;
+
+    const percent = Math.round(best.probability * 100);
+    document.querySelector('#emoji').textContent = emojiFor(best.className);
+    document.querySelector('#className').textContent = best.className;
+    document.querySelector('#subtext').textContent = 'Emoción estimada por el modelo';
+    document.querySelector('#confidence').textContent = percent + '%';
+    document.querySelector('#fill').style.width = percent + '%';
+  } catch (err) {
+    showError('No se pudo analizar el video. Detén e inicia la cámara de nuevo.');
+  } finally {
+    busy = false;
+  }
+}
+
+start.addEventListener('click', async () => {
+  showError();
+  start.disabled = true;
+
+  try {
+    await loadModel();
+    const selectedId = select.value === 'Automática' ? undefined : select.value;
+    await openCamera(selectedId || undefined);
+  } catch (err) {
+    if (err.name === 'NotAllowedError') {
+      showError('Permite el acceso a la cámara en el aviso del navegador para continuar.');
+    } else if (err.name === 'NotFoundError') {
+      showError('No se encontró ninguna cámara conectada.');
+    } else if (err.name === 'NotReadableError') {
+      showError('La cámara está siendo usada por otra aplicación. Ciérrala e inténtalo de nuevo.');
+    } else {
+      showError(err.message || 'No se pudo iniciar la cámara.');
+    }
+
+    status('No disponible');
+    stopCamera();
+  } finally {
+    start.disabled = false;
+  }
+});
+
+stop.addEventListener('click', () => {
+  stopCamera();
+  showError();
+});
+
+select.addEventListener('change', async () => {
+  if (!stream) return;
+  try {
+    await openCamera(select.value);
+  } catch (err) {
+    showError('No se pudo cambiar de cámara. Prueba otra opción.');
+  }
+});
+
+window.addEventListener('pagehide', stopCamera);
+</script>
+</body>
+</html>
+```
